@@ -1,30 +1,25 @@
 import { useState } from "react";
-import { recordings as initialRecordings } from "../data/mockData";
 
-function Recordings({ onOpenSop }) {
-  const [recordingList, setRecordingList] = useState(initialRecordings);
+function Recordings({
+  recordings,
+  onOpenSop,
+  onOpenWalkthrough,
+  onRetryGeneration,
+}) {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOrder, setSortOrder] = useState("newest");
 
   const canOpenSop = (recording) =>
     recording.sopStatus === "Needs Review" || recording.sopStatus === "Approved";
 
-  const retryGeneration = (recordingId) => {
-    setRecordingList((currentRecordings) =>
-      currentRecordings.map((recording) =>
-        recording.id === recordingId
-          ? { ...recording, sopStatus: "Generating" }
-          : recording
-      )
-    );
-  };
-
-  const filteredRecordings = recordingList
+  const filteredRecordings = recordings
     .filter((recording) => {
       const keyword = searchTerm.toLowerCase();
+      const source = recording.source || "";
 
       return (
         recording.workflowName.toLowerCase().includes(keyword) ||
+        source.toLowerCase().includes(keyword) ||
         recording.sopStatus.toLowerCase().includes(keyword) ||
         recording.recordingStatus.toLowerCase().includes(keyword)
       );
@@ -85,8 +80,8 @@ function Recordings({ onOpenSop }) {
 
         {filteredRecordings.length === 0 ? (
           <div className="empty-table-message">
-           <strong>No recordings found</strong>
-           <p>Try searching by workflow name or status.</p>
+            <strong>No recordings found</strong>
+            <p>Try searching by workflow name, source, or status.</p>
           </div>
         ) : (
           filteredRecordings.map((recording) => (
@@ -94,9 +89,9 @@ function Recordings({ onOpenSop }) {
               <div>
                 <strong>{recording.workflowName}</strong>
                 <p className="muted-text">
-                    {recording.date} · {recording.source}
+                  {recording.date} · {recording.source}
                 </p>
-             </div>
+              </div>
 
               <span>{recording.duration}</span>
               <span>{recording.events}</span>
@@ -110,7 +105,14 @@ function Recordings({ onOpenSop }) {
                 {recording.sopStatus}
               </span>
 
-              {canOpenSop(recording) ? (
+              {recording.sopStatus === "Published" ? (
+                <button
+                  className="action-button"
+                  onClick={() => onOpenWalkthrough(recording.sopId)}
+                >
+                  Preview
+                </button>
+              ) : canOpenSop(recording) ? (
                 <button
                   className="action-button"
                   onClick={() => onOpenSop(recording.sopId)}
@@ -120,7 +122,7 @@ function Recordings({ onOpenSop }) {
               ) : recording.sopStatus === "Failed" ? (
                 <button
                   className="action-button"
-                  onClick={() => retryGeneration(recording.id)}
+                  onClick={() => onRetryGeneration(recording.id)}
                 >
                   Retry
                 </button>

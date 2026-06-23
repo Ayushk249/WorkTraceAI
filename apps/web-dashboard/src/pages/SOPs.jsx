@@ -1,38 +1,46 @@
 import { useEffect, useState } from "react";
-import { generatedSops, recordings } from "../data/mockData";
 
-function SOPs({ selectedSopId, clearSelectedSopId }) {
-  const [sops, setSops] = useState(generatedSops);
+function SOPs({
+  sops,
+  updateSop,
+  getSopSource,
+  selectedSopId,
+  clearSelectedSopId,
+  onOpenWalkthrough,
+}) {
   const [selectedSop, setSelectedSop] = useState(null);
   const [searchText, setSearchText] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
-
-  const getLinkedRecording = (sop) =>
-    recordings.find((recording) => recording.id === sop.recordingId);
-
-  const getSopSource = (sop) => {
-    const linkedRecording = getLinkedRecording(sop);
-    return linkedRecording?.source || "Unknown Source";
-  };
 
   useEffect(() => {
     if (selectedSopId) {
       const sopToOpen = sops.find((sop) => sop.id === selectedSopId);
 
       if (sopToOpen) {
-        setSelectedSop(sopToOpen);
+        if (sopToOpen.status === "Published") {
+          onOpenWalkthrough(sopToOpen.id);
+        } else {
+          setSelectedSop(sopToOpen);
+        }
       }
 
       clearSelectedSopId?.();
     }
-  }, [selectedSopId, clearSelectedSopId, sops]);
+  }, [selectedSopId, clearSelectedSopId, sops, onOpenWalkthrough]);
+
+  useEffect(() => {
+    if (selectedSop) {
+      const latestSop = sops.find((sop) => sop.id === selectedSop.id);
+
+      if (latestSop) {
+        setSelectedSop(latestSop);
+      }
+    }
+  }, [sops, selectedSop]);
 
   const updateSelectedSop = (updatedSop) => {
     setSelectedSop(updatedSop);
-
-    setSops((currentSops) =>
-      currentSops.map((sop) => (sop.id === updatedSop.id ? updatedSop : sop))
-    );
+    updateSop(updatedSop);
   };
 
   const handleStepChange = (stepNumber, field, value) => {
@@ -95,14 +103,27 @@ function SOPs({ selectedSopId, clearSelectedSopId }) {
     setSaveMessage("");
   };
 
-  const createNewRevision = () => {
+  const editAsDraft = () => {
     updateSelectedSop({
       ...selectedSop,
       status: "Needs Review",
       updatedAt: "2026-06-23",
     });
 
-    setSaveMessage("New revision created.");
+    setSaveMessage("Draft revision created.");
+  };
+
+  const publishSop = () => {
+    const publishedSop = {
+      ...selectedSop,
+      status: "Published",
+      updatedAt: "2026-06-23",
+    };
+
+    updateSelectedSop(publishedSop);
+    setSaveMessage("");
+    setSelectedSop(null);
+    onOpenWalkthrough(publishedSop.id);
   };
 
   const filteredSops = sops.filter((sop) => {
@@ -123,6 +144,7 @@ function SOPs({ selectedSopId, clearSelectedSopId }) {
 
   if (selectedSop) {
     const isApproved = selectedSop.status === "Approved";
+    const isEditable = selectedSop.status === "Needs Review";
 
     return (
       <div>
@@ -149,7 +171,7 @@ function SOPs({ selectedSopId, clearSelectedSopId }) {
 
         {isApproved && (
           <div className="review-banner approved">
-            <p>Ready for onboarding use.</p>
+            <p>Ready to publish as a walkthrough.</p>
           </div>
         )}
 
@@ -158,11 +180,13 @@ function SOPs({ selectedSopId, clearSelectedSopId }) {
         <div className="sop-actions">
           {isApproved ? (
             <>
-              <button className="primary-button" onClick={createNewRevision}>
-                Create New Revision
+              <button className="primary-button" onClick={editAsDraft}>
+                Edit as Draft
               </button>
 
-              <button className="action-button">Export SOP</button>
+              <button className="action-button" onClick={publishSop}>
+                Publish
+              </button>
             </>
           ) : (
             <>
@@ -194,7 +218,7 @@ function SOPs({ selectedSopId, clearSelectedSopId }) {
                       : "screenshot-issue-button"
                   }
                   onClick={() => handleScreenshotIssueToggle(item.step)}
-                  disabled={isApproved}
+                  disabled={!isEditable}
                 >
                   {item.screenshotIssue
                     ? "Screenshot issue flagged"
@@ -209,7 +233,7 @@ function SOPs({ selectedSopId, clearSelectedSopId }) {
                 <input
                   className="review-input"
                   value={item.title}
-                  disabled={isApproved}
+                  disabled={!isEditable}
                   onChange={(event) =>
                     handleStepChange(item.step, "title", event.target.value)
                   }
@@ -219,7 +243,7 @@ function SOPs({ selectedSopId, clearSelectedSopId }) {
                 <textarea
                   className="review-textarea"
                   value={item.description}
-                  disabled={isApproved}
+                  disabled={!isEditable}
                   onChange={(event) =>
                     handleStepChange(
                       item.step,
@@ -247,7 +271,7 @@ function SOPs({ selectedSopId, clearSelectedSopId }) {
               className="review-textarea notes"
               placeholder="Add review notes or approval comments..."
               value={selectedSop.reviewerNotes}
-              disabled={isApproved}
+              disabled={!isEditable}
               onChange={(event) => handleReviewerNotesChange(event.target.value)}
             />
           </div>
@@ -313,11 +337,19 @@ function SOPs({ selectedSopId, clearSelectedSopId }) {
                   <button
                     className="action-button"
                     onClick={() => {
-                      setSelectedSop(sop);
-                      setSaveMessage("");
+                      if (sop.status === "Published") {
+                        onOpenWalkthrough(sop.id);
+                      } else {
+                        setSelectedSop(sop);
+                        setSaveMessage("");
+                      }
                     }}
                   >
-                    {sop.status === "Approved" ? "View SOP" : "Review SOP"}
+                    {sop.status === "Published"
+                      ? "Open Walkthrough"
+                      : sop.status === "Approved"
+                      ? "View SOP"
+                      : "Review SOP"}
                   </button>
                 </div>
               </div>

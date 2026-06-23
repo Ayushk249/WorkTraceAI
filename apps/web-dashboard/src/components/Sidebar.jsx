@@ -1,5 +1,5 @@
 function Sidebar({ activePage, setActivePage }) {
-  const menuItems = ["Overview", "Recordings", "Generated SOPs"];
+  const menuItems = ["Overview", "Recordings", "Generated SOPs", "Walkthroughs"];
 
   return (
     <aside className="sidebar">

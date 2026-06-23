@@ -1,33 +1,103 @@
 import { useState } from "react";
 import "./App.css";
 import Sidebar from "./components/Sidebar";
-import Home from "./pages/Home";
+import Overview from "./pages/Overview";
 import Recordings from "./pages/Recordings";
 import SOPs from "./pages/SOPs";
+import Walkthroughs from "./pages/Walkthroughs";
+import { initialRecordings, initialSops } from "./data/mockData";
 
 function App() {
   const [activePage, setActivePage] = useState("Overview");
+  const [recordings, setRecordings] = useState(initialRecordings);
+  const [sops, setSops] = useState(initialSops);
   const [selectedSopId, setSelectedSopId] = useState(null);
+  const [selectedWalkthroughId, setSelectedWalkthroughId] = useState(null);
+
+  const getLinkedRecording = (sop) =>
+    recordings.find((recording) => recording.id === sop.recordingId);
+
+  const getSopSource = (sop) => {
+    const linkedRecording = getLinkedRecording(sop);
+    return linkedRecording?.source || "Unknown Source";
+  };
+
+  const updateSop = (updatedSop) => {
+    setSops((currentSops) =>
+      currentSops.map((sop) => (sop.id === updatedSop.id ? updatedSop : sop))
+    );
+
+    setRecordings((currentRecordings) =>
+      currentRecordings.map((recording) =>
+        recording.sopId === updatedSop.id
+          ? { ...recording, sopStatus: updatedSop.status }
+          : recording
+      )
+    );
+  };
+
+  const retryGeneration = (recordingId) => {
+    setRecordings((currentRecordings) =>
+      currentRecordings.map((recording) =>
+        recording.id === recordingId
+          ? { ...recording, sopStatus: "Generating" }
+          : recording
+      )
+    );
+  };
 
   const openSopFromRecording = (sopId) => {
     setSelectedSopId(sopId);
     setActivePage("Generated SOPs");
   };
 
+  const openWalkthrough = (sopId) => {
+    setSelectedWalkthroughId(sopId);
+    setActivePage("Walkthroughs");
+  };
+
   const renderPage = () => {
     if (activePage === "Overview") {
-      return <Home setActivePage={setActivePage} />;
+      return (
+        <Overview
+          recordings={recordings}
+          sops={sops}
+          setActivePage={setActivePage}
+        />
+      );
     }
 
     if (activePage === "Recordings") {
-      return <Recordings onOpenSop={openSopFromRecording} />;
+      return (
+        <Recordings
+          recordings={recordings}
+          onOpenSop={openSopFromRecording}
+          onOpenWalkthrough={openWalkthrough}
+          onRetryGeneration={retryGeneration}
+        />
+      );
     }
 
     if (activePage === "Generated SOPs") {
       return (
         <SOPs
+          sops={sops}
+          updateSop={updateSop}
+          getSopSource={getSopSource}
           selectedSopId={selectedSopId}
           clearSelectedSopId={() => setSelectedSopId(null)}
+          onOpenWalkthrough={openWalkthrough}
+        />
+      );
+    }
+
+    if (activePage === "Walkthroughs") {
+      return (
+        <Walkthroughs
+          sops={sops}
+          getSopSource={getSopSource}
+          selectedWalkthroughId={selectedWalkthroughId}
+          clearSelectedWalkthroughId={() => setSelectedWalkthroughId(null)}
         />
       );
     }

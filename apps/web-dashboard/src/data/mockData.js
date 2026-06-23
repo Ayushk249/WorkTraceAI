@@ -1,16 +1,9 @@
-export const stats = [
-  { title: "Total Recordings", value: "6" },
-  { title: "Needs Review", value: "3" },
-  { title: "Approved SOPs", value: "1" },
-  { title: "Generating", value: "1" },
-];
-
-export const recordings = [
+export const initialRecordings = [
   {
     id: 1,
     sopId: 1,
     workflowName: "Employee Onboarding",
-    source: "HR System",
+    source: "HR Portal",
     date: "2026-06-22",
     duration: "12 min",
     events: 24,
@@ -76,11 +69,11 @@ export const recordings = [
     events: 36,
     screenshots: 12,
     recordingStatus: "Completed",
-    sopStatus: "Needs Review",
+    sopStatus: "Published",
   },
 ];
 
-export const generatedSops = [
+export const initialSops = [
   {
     id: 1,
     recordingId: 1,
@@ -245,11 +238,11 @@ export const generatedSops = [
     recordingId: 6,
     title: "Customer Support Ticket SOP",
     sourceRecording: "Support Ticket Handling",
-    status: "Needs Review",
+    status: "Published",
     stepsCount: 5,
     screenshotsCount: 5,
     updatedAt: "2026-06-19",
-    reviewerNotes: "",
+    reviewerNotes: "Published as onboarding walkthrough.",
     steps: [
       {
         step: 1,

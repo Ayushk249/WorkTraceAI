@@ -1,8 +1,26 @@
-import { stats, recordings, generatedSops } from "../data/mockData";
+function Overview({ recordings, sops, setActivePage }) {
+  const stats = [
+    {
+      title: "Total Recordings",
+      value: recordings.length,
+    },
+    {
+      title: "Needs Review",
+      value: sops.filter((sop) => sop.status === "Needs Review").length,
+    },
+    {
+      title: "Published SOPs",
+      value: sops.filter((sop) => sop.status === "Published").length,
+    },
+    {
+      title: "Generating",
+      value: recordings.filter((recording) => recording.sopStatus === "Generating")
+        .length,
+    },
+  ];
 
-function Home({ setActivePage }) {
   const recentRecordings = recordings.slice(0, 3);
-  const recentSops = generatedSops.slice(0, 3);
+  const recentSops = sops.slice(0, 3);
 
   return (
     <div>
@@ -47,8 +65,8 @@ function Home({ setActivePage }) {
                 <div className="workflow-info">
                   <h3>{recording.workflowName}</h3>
                   <p>
-                    {recording.duration} · {recording.events} events ·{" "}
-                    {recording.date}
+                    {recording.source} · {recording.duration} ·{" "}
+                    {recording.events} events
                   </p>
                 </div>
 
@@ -87,6 +105,14 @@ function Home({ setActivePage }) {
                     {sop.stepsCount} steps · {sop.screenshotsCount} screenshots
                   </p>
                 </div>
+
+                <span
+                  className={`status ${sop.status
+                    .toLowerCase()
+                    .replace(" ", "-")}`}
+                >
+                  {sop.status}
+                </span>
               </div>
             ))}
           </div>
@@ -96,4 +122,4 @@ function Home({ setActivePage }) {
   );
 }
 
-export default Home;
+export default Overview;
