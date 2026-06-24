@@ -1,55 +1,34 @@
-﻿# Web Dashboard
+﻿# Web Dashboard Current Status
 
-Frontend app for SOP review and onboarding walkthroughs.
-
-Responsibilities:
-
-- Display recorded sessions
-- Display generated SOP drafts
-- Allow users to edit, approve, and publish SOPs
-- Render published SOPs as step-by-step onboarding walkthroughs
-
-Main integration points:
-
-```text
-GET /api/sessions/{session_id}
-GET /api/sops/{sop_id}
-PATCH /api/sops/{sop_id}
-POST /api/sops/{sop_id}/publish
-```
-
-# Web Dashboard Current Status
-
-This folder contains the current WorkTrace web dashboard UI prototype.
+**This is currently a frontend-only prototype.**
+It uses mock data and local React state. Backend APIs and database persistence are not connected yet.
 
 ## Purpose
 
-The dashboard supports the reviewer and manager workflow after a workflow recording has been created. It is used to view recorded sessions, review generated SOPs, approve SOP drafts, publish SOPs, and preview published walkthroughs.
+The dashboard supports the workflow after a recording has been created. It helps users track recorded workflows, review generated SOPs, approve SOP drafts, publish SOPs, and preview published walkthroughs.
 
 ## Current Features
 
 * Overview page with summary statistics
 * Recordings page with:
 
-  * recorded workflow sessions
-  * source information
-  * search and sorting
+  * recorded workflows
+  * platform/source information
   * SOP generation status
-  * retry action for failed generation
+  * search and sorting
+  * retry action for failed SOP generation
 * Generated SOPs page with:
 
   * searchable SOP cards
   * SOP status display
-  * review flow for SOP drafts
-  * approve action
-  * publish action
-* SOP review page with:
-
+  * review flow for generated SOP drafts
+  * editable workflow name
   * editable step titles and descriptions
   * reviewer notes
   * screenshot issue flagging
-  * original draft comparison
   * save draft action
+  * approve action
+  * publish action
 * Walkthroughs page with:
 
   * published walkthrough list
@@ -59,11 +38,25 @@ The dashboard supports the reviewer and manager workflow after a workflow record
 
 ## Current Status
 
-This is a frontend prototype built with React and Vite.
+The dashboard currently uses mock data from `src/data/mockData.js` and local React state.
 
-The dashboard currently uses mock data from `src/data/mockData.js`. Backend API integration, database persistence, real recording data, real SOP generation, and real export functionality are not connected yet.
+Any SOP edits, approval actions, publishing actions, retry actions, and workflow name changes are only stored in the frontend while the page is running. These changes will reset when the page is refreshed.
 
-The current data structure is designed to simulate future backend/database integration. Recordings and SOPs are managed from a shared state in the frontend, and SOPs are linked to their source recording by `recordingId`.
+The current frontend state structure is designed to simulate future backend/database integration. Recordings and SOPs are managed from shared state in the frontend, and SOPs are linked to their source recording by `recordingId`.
+
+## Workflow Logic
+
+The current prototype follows this flow:
+
+1. A workflow recording appears in the Recordings page.
+2. SOP generation status is tracked from the recording.
+3. Generated SOPs can be reviewed and edited.
+4. Saving a draft updates the local frontend state.
+5. Approving an SOP changes its status to Approved.
+6. Publishing an approved SOP changes its status to Published.
+7. Published SOPs appear in the Walkthroughs page.
+
+The retry action currently simulates re-running SOP generation from existing recording data. It does not mean recording the workflow again.
 
 ## Run Locally
 
@@ -80,9 +73,10 @@ Then open the local Vite URL shown in the terminal.
 
 In the backend-integrated version:
 
-* Recording sessions should be loaded from the backend/database.
-* Generated SOPs should be linked to their source recording session.
+* Recording data should be loaded from the backend/database.
+* Generated SOPs should be linked to their source recording.
 * SOP edits, approval, publishing, and retry actions should be saved through backend APIs.
+* Workflow name updates should be persisted and reflected across recordings, SOPs, and walkthroughs.
 * Published SOPs should be available as step-by-step walkthroughs.
-* Delete or remove actions should be added for recordings, SOP drafts, and published walkthroughs when appropriate.
+* Delete, remove, or unpublish actions should be added where appropriate.
 * Export should generate a real downloadable SOP or walkthrough document.

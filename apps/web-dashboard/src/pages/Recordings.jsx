@@ -39,7 +39,7 @@ function Recordings({
     <div>
       <div className="page-header">
         <h1>Recordings</h1>
-        <p>Recorded workflows.</p>
+        <p>Track recorded workflows and their SOP generation status.</p>
       </div>
 
       <div className="list-controls">
@@ -81,7 +81,7 @@ function Recordings({
         {filteredRecordings.length === 0 ? (
           <div className="empty-table-message">
             <strong>No recordings found</strong>
-            <p>Try searching by workflow name, source, or status.</p>
+            <p>Try searching by workflow name, platform, or status.</p>
           </div>
         ) : (
           filteredRecordings.map((recording) => (

@@ -23,6 +23,10 @@ function App() {
   };
 
   const updateSop = (updatedSop) => {
+    // Currently updates frontend state only.
+    // In future backend integration, an API call can be added here
+    // to persist SOP edits, approval, publishing status, and workflow name changes.
+
     setSops((currentSops) =>
       currentSops.map((sop) => (sop.id === updatedSop.id ? updatedSop : sop))
     );
@@ -30,14 +34,23 @@ function App() {
     setRecordings((currentRecordings) =>
       currentRecordings.map((recording) =>
         recording.sopId === updatedSop.id
-          ? { ...recording, sopStatus: updatedSop.status }
+          ? {
+              ...recording,
+              workflowName: updatedSop.sourceRecording,
+              sopStatus: updatedSop.status,
+            }
           : recording
       )
     );
   };
 
   const retryGeneration = (recordingId) => {
-    setRecordings((currentRecordings) =>
+    // Currently updates frontend state only.
+    // Retry means re-running SOP generation from the existing recording data,
+    // not recording the workflow again.
+    // In future backend integration, an API call can be added here
+    // to trigger SOP regeneration for this recording
+      setRecordings((currentRecordings) =>
       currentRecordings.map((recording) =>
         recording.id === recordingId
           ? { ...recording, sopStatus: "Generating" }

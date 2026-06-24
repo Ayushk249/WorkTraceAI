@@ -63,7 +63,7 @@ function Walkthroughs({
 
         <div className="walkthrough-header">
           <div>
-            <h1>{selectedWalkthrough.title.replace("SOP", "Walkthrough")}</h1>
+            <h1>{selectedWalkthrough.sourceRecording}</h1>
             <p>
               {getSopSource(selectedWalkthrough)} · Step {currentStepIndex + 1}{" "}
               of {selectedWalkthrough.steps.length}
@@ -151,7 +151,7 @@ function Walkthroughs({
               <div className="sop-card-body">
                 <div>
                   <span className="app-label">{getSopSource(sop)}</span>
-                  <h3>{sop.title.replace("SOP", "Walkthrough")}</h3>
+                  <h3>{sop.sourceRecording}</h3>
                   <p>
                     {sop.stepsCount} steps · {sop.screenshotsCount} screenshots
                   </p>

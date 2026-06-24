@@ -8,9 +8,29 @@ function SOPs({
   clearSelectedSopId,
   onOpenWalkthrough,
 }) {
-  const [selectedSop, setSelectedSop] = useState(null);
+  const [draftSop, setDraftSop] = useState(null);
   const [searchText, setSearchText] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
+
+  const getTodayDate = () => {
+    // Returns date and time for easier testing in the frontend prototype.
+    const now = new Date();
+
+    return now.toLocaleString("en-AU", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+  };
+
+  const createDraftCopy = (sop) => ({
+    ...sop,
+    steps: sop.steps.map((step) => ({ ...step })),
+  });
 
   useEffect(() => {
     if (selectedSopId) {
@@ -20,7 +40,8 @@ function SOPs({
         if (sopToOpen.status === "Published") {
           onOpenWalkthrough(sopToOpen.id);
         } else {
-          setSelectedSop(sopToOpen);
+          setDraftSop(createDraftCopy(sopToOpen));
+          setSaveMessage("");
         }
       }
 
@@ -28,127 +49,130 @@ function SOPs({
     }
   }, [selectedSopId, clearSelectedSopId, sops, onOpenWalkthrough]);
 
-  useEffect(() => {
-    if (selectedSop) {
-      const latestSop = sops.find((sop) => sop.id === selectedSop.id);
+  const closeDetail = () => {
+    setDraftSop(null);
+    setSaveMessage("");
+  };
 
-      if (latestSop) {
-        setSelectedSop(latestSop);
-      }
-    }
-  }, [sops, selectedSop]);
+  const handleWorkflowNameChange = (value) => {
+    setDraftSop({
+      ...draftSop,
+      sourceRecording: value,
+      title: value,
+    });
 
-  const updateSelectedSop = (updatedSop) => {
-    setSelectedSop(updatedSop);
-    updateSop(updatedSop);
+    setSaveMessage("");
   };
 
   const handleStepChange = (stepNumber, field, value) => {
-    const updatedSteps = selectedSop.steps.map((step) =>
+    const updatedSteps = draftSop.steps.map((step) =>
       step.step === stepNumber ? { ...step, [field]: value } : step
     );
 
-    updateSelectedSop({
-      ...selectedSop,
+    setDraftSop({
+      ...draftSop,
       steps: updatedSteps,
-      updatedAt: "2026-06-23",
     });
 
     setSaveMessage("");
   };
 
   const handleScreenshotIssueToggle = (stepNumber) => {
-    const updatedSteps = selectedSop.steps.map((step) =>
+    const updatedSteps = draftSop.steps.map((step) =>
       step.step === stepNumber
         ? { ...step, screenshotIssue: !step.screenshotIssue }
         : step
     );
 
-    updateSelectedSop({
-      ...selectedSop,
+    setDraftSop({
+      ...draftSop,
       steps: updatedSteps,
-      updatedAt: "2026-06-23",
     });
 
     setSaveMessage("");
   };
 
   const handleReviewerNotesChange = (value) => {
-    updateSelectedSop({
-      ...selectedSop,
+    setDraftSop({
+      ...draftSop,
       reviewerNotes: value,
-      updatedAt: "2026-06-23",
     });
 
     setSaveMessage("");
   };
 
   const saveDraft = () => {
-    updateSelectedSop({
-      ...selectedSop,
+    const savedDraft = {
+      ...draftSop,
       status: "Needs Review",
-      updatedAt: "2026-06-23",
-    });
+      updatedAt: getTodayDate(),
+    };
 
-    setSaveMessage("Draft saved.");
+    updateSop(savedDraft);
+    setDraftSop(createDraftCopy(savedDraft));
+    setSaveMessage("Draft saved locally.");
   };
 
   const approveSop = () => {
-    updateSelectedSop({
-      ...selectedSop,
+    const approvedSop = {
+      ...draftSop,
       status: "Approved",
-      updatedAt: "2026-06-23",
-    });
+      updatedAt: getTodayDate(),
+    };
 
+    updateSop(approvedSop);
+    setDraftSop(createDraftCopy(approvedSop));
     setSaveMessage("");
   };
 
   const editAsDraft = () => {
-    updateSelectedSop({
-      ...selectedSop,
+    const draftRevision = {
+      ...draftSop,
       status: "Needs Review",
-      updatedAt: "2026-06-23",
-    });
+      updatedAt: getTodayDate(),
+    };
 
-    setSaveMessage("Draft revision created.");
+    updateSop(draftRevision);
+    setDraftSop(createDraftCopy(draftRevision));
+    setSaveMessage("Draft revision created locally.");
   };
 
   const publishSop = () => {
     const publishedSop = {
-      ...selectedSop,
+      ...draftSop,
       status: "Published",
-      updatedAt: "2026-06-23",
+      updatedAt: getTodayDate(),
     };
 
-    updateSelectedSop(publishedSop);
+    updateSop(publishedSop);
     setSaveMessage("");
-    setSelectedSop(null);
+    setDraftSop(null);
     onOpenWalkthrough(publishedSop.id);
   };
 
   const filteredSops = sops.filter((sop) => {
     const searchValue = searchText.toLowerCase();
 
+    const workflowName = sop.sourceRecording || "";
     const title = sop.title || "";
-    const sourceRecording = sop.sourceRecording || "";
     const source = getSopSource(sop);
     const status = sop.status || "";
 
     return (
+      workflowName.toLowerCase().includes(searchValue) ||
       title.toLowerCase().includes(searchValue) ||
-      sourceRecording.toLowerCase().includes(searchValue) ||
       source.toLowerCase().includes(searchValue) ||
       status.toLowerCase().includes(searchValue)
     );
   });
 
-  if (selectedSop) {
-    const isApproved = selectedSop.status === "Approved";
-    const isEditable = selectedSop.status === "Needs Review";
+  if (draftSop) {
+    const isApproved = draftSop.status === "Approved";
+    const isEditable = draftSop.status === "Needs Review";
 
     return (
       <div>
-        <button className="back-button" onClick={() => setSelectedSop(null)}>
+        <button className="back-button" onClick={closeDetail}>
           ← Back to all SOPs
         </button>
 
@@ -156,16 +180,16 @@ function SOPs({
           <div>
             <h1>{isApproved ? "Approved SOP" : "SOP Review"}</h1>
             <p>
-              {selectedSop.title} · Updated {selectedSop.updatedAt}
+              {draftSop.sourceRecording} · Updated {draftSop.updatedAt}
             </p>
           </div>
 
           <span
-            className={`status ${selectedSop.status
+            className={`status ${draftSop.status
               .toLowerCase()
               .replace(" ", "-")}`}
           >
-            {selectedSop.status}
+            {draftSop.status}
           </span>
         </div>
 
@@ -204,7 +228,22 @@ function SOPs({
         <div className="sop-card">
           <h2>{isApproved ? "Approved Content" : "Review and Edit SOP"}</h2>
 
-          {selectedSop.steps.map((item) => (
+          <div className="reviewer-notes">
+            <label className="field-label">Workflow Name</label>
+            <input
+              className="review-input"
+              value={draftSop.sourceRecording}
+              disabled={!isEditable}
+              onChange={(event) => handleWorkflowNameChange(event.target.value)}
+            />
+
+            <p className="muted-text">
+              This name will be used across Recordings, Generated SOPs, and
+              Walkthroughs after saving.
+            </p>
+          </div>
+
+          {draftSop.steps.map((item) => (
             <div className="sop-step review-step" key={item.step}>
               <div>
                 <div className="screenshot-placeholder">{item.screenshot}</div>
@@ -270,7 +309,7 @@ function SOPs({
             <textarea
               className="review-textarea notes"
               placeholder="Add review notes or approval comments..."
-              value={selectedSop.reviewerNotes}
+              value={draftSop.reviewerNotes}
               disabled={!isEditable}
               onChange={(event) => handleReviewerNotesChange(event.target.value)}
             />
@@ -302,7 +341,7 @@ function SOPs({
       {filteredSops.length === 0 ? (
         <div className="empty-state">
           <h3>No SOPs found</h3>
-          <p>Try searching by workflow name, source, or status.</p>
+          <p>Try searching by workflow name, platform, or status.</p>
         </div>
       ) : (
         <div className="sop-grid">
@@ -319,7 +358,7 @@ function SOPs({
               <div className="sop-card-body">
                 <div>
                   <span className="app-label">{getSopSource(sop)}</span>
-                  <h3>{sop.title}</h3>
+                  <h3>{sop.sourceRecording}</h3>
                   <p>
                     {sop.stepsCount} steps · {sop.screenshotsCount} screenshots
                   </p>
@@ -340,7 +379,7 @@ function SOPs({
                       if (sop.status === "Published") {
                         onOpenWalkthrough(sop.id);
                       } else {
-                        setSelectedSop(sop);
+                        setDraftSop(createDraftCopy(sop));
                         setSaveMessage("");
                       }
                     }}
