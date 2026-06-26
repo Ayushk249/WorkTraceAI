@@ -205,7 +205,7 @@ function SOPs({
           {isApproved ? (
             <>
               <button className="primary-button" onClick={editAsDraft}>
-                Edit as Draft
+                Edit
               </button>
 
               <button className="action-button" onClick={publishSop}>
@@ -215,11 +215,11 @@ function SOPs({
           ) : (
             <>
               <button className="primary-button" onClick={saveDraft}>
-                Save Draft
+                Save
               </button>
 
               <button className="action-button" onClick={approveSop}>
-                Approve SOP
+                Approve
               </button>
             </>
           )}

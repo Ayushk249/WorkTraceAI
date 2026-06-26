@@ -9,6 +9,7 @@ function Walkthroughs({
   const [selectedWalkthrough, setSelectedWalkthrough] = useState(null);
   const [searchText, setSearchText] = useState("");
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [exportMessage, setExportMessage] = useState("");
 
   const publishedSops = sops.filter((sop) => sop.status === "Published");
 
@@ -21,6 +22,7 @@ function Walkthroughs({
       if (walkthroughToOpen) {
         setSelectedWalkthrough(walkthroughToOpen);
         setCurrentStepIndex(0);
+        setExportMessage("");
       }
 
       clearSelectedWalkthroughId?.();
@@ -44,6 +46,28 @@ function Walkthroughs({
   const openWalkthrough = (sop) => {
     setSelectedWalkthrough(sop);
     setCurrentStepIndex(0);
+    setExportMessage("");
+  };
+
+  const closeWalkthrough = () => {
+    setSelectedWalkthrough(null);
+    setExportMessage("");
+  };
+
+  const exportWalkthrough = (walkthrough) => {
+    const exportData = {
+      title: walkthrough.sourceRecording || walkthrough.title || "Walkthrough",
+      platform: getSopSource(walkthrough),
+      status: walkthrough.status || "Published",
+      steps: walkthrough.steps || [],
+      screenshotsCount: walkthrough.screenshotsCount || 0,
+    };
+
+    console.log("Export requested:", exportData);
+
+    setExportMessage(
+      "Export requested. PDF generation is to be completed."
+    );
   };
 
   if (selectedWalkthrough) {
@@ -54,10 +78,7 @@ function Walkthroughs({
 
     return (
       <div>
-        <button
-          className="back-button"
-          onClick={() => setSelectedWalkthrough(null)}
-        >
+        <button className="back-button" onClick={closeWalkthrough}>
           ← Back to Walkthroughs
         </button>
 
@@ -70,8 +91,15 @@ function Walkthroughs({
             </p>
           </div>
 
-          <button className="action-button">Export</button>
+          <button
+            className="action-button"
+            onClick={() => exportWalkthrough(selectedWalkthrough)}
+          >
+            Export
+          </button>
         </div>
+
+        {exportMessage && <div className="save-message">{exportMessage}</div>}
 
         <div className="walkthrough-card">
           <div className="walkthrough-screenshot">
@@ -89,9 +117,10 @@ function Walkthroughs({
               <button
                 className="secondary-button"
                 disabled={isFirstStep}
-                onClick={() =>
-                  setCurrentStepIndex((currentIndex) => currentIndex - 1)
-                }
+                onClick={() => {
+                  setCurrentStepIndex((currentIndex) => currentIndex - 1);
+                  setExportMessage("");
+                }}
               >
                 Previous
               </button>
@@ -99,9 +128,10 @@ function Walkthroughs({
               <button
                 className="primary-button"
                 disabled={isLastStep}
-                onClick={() =>
-                  setCurrentStepIndex((currentIndex) => currentIndex + 1)
-                }
+                onClick={() => {
+                  setCurrentStepIndex((currentIndex) => currentIndex + 1);
+                  setExportMessage("");
+                }}
               >
                 Next
               </button>

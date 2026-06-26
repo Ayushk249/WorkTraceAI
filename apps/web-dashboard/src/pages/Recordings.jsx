@@ -56,14 +56,14 @@ function Recordings({
             className={sortOrder === "newest" ? "sort-tab active" : "sort-tab"}
             onClick={() => setSortOrder("newest")}
           >
-            Newest first
+            Newest
           </button>
 
           <button
             className={sortOrder === "oldest" ? "sort-tab active" : "sort-tab"}
             onClick={() => setSortOrder("oldest")}
           >
-            Oldest first
+            Oldest
           </button>
         </div>
       </div>

@@ -375,6 +375,11 @@ textarea {
   border: 1px solid #eeeef0;
   box-shadow: 0 12px 30px rgba(24, 24, 27, 0.05);
 }
+.compact-sop-card:hover {
+  transform: translateY(-2px);
+  border-color: #eadcff;
+  box-shadow: 0 12px 28px rgba(139, 92, 246, 0.1);
+}
 
 .compact-sop-card h3 {
   margin: 0 0 6px;
@@ -1046,4 +1051,120 @@ textarea {
   opacity: 0.45;
   cursor: not-allowed;
   transform: none;
+}
+
+.login-page {
+  min-height: 100vh;
+  background: #111111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 24px;
+  padding: 36px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login-product-name {
+  margin: 0;
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.login-brand-tag {
+  margin: 8px 0 0;
+  color: #d4d4d8;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.login-heading {
+  margin: 26px 0 0;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.login-form label {
+  font-size: 13px;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.login-form input {
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid #3f3f46;
+  background: #27272a;
+  color: #ffffff;
+  padding: 0 14px;
+  outline: none;
+  font-size: 14px;
+}
+
+.login-form input::placeholder {
+  color: #a1a1aa;
+}
+
+.login-form input:focus {
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+}
+
+.login-form button {
+  margin-top: 12px;
+  height: 46px;
+  border: none;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.login-form button:hover {
+  background: linear-gradient(135deg, #7c3aed, #db2777);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(139, 92, 246, 0.22);
+}
+
+.login-form button:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.login-error {
+  color: #f87171;
+  font-size: 13px;
+  margin: 0;
+}
+
+.login-demo {
+  margin: 20px 0 0;
+  font-size: 12px;
+  color: #a1a1aa;
+  text-align: center;
 }

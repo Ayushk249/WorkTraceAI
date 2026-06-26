@@ -5,14 +5,22 @@ import Overview from "./pages/Overview";
 import Recordings from "./pages/Recordings";
 import SOPs from "./pages/SOPs";
 import Walkthroughs from "./pages/Walkthroughs";
+import Login from "./pages/Login";
 import { initialRecordings, initialSops } from "./data/mockData";
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [activePage, setActivePage] = useState("Overview");
   const [recordings, setRecordings] = useState(initialRecordings);
   const [sops, setSops] = useState(initialSops);
   const [selectedSopId, setSelectedSopId] = useState(null);
   const [selectedWalkthroughId, setSelectedWalkthroughId] = useState(null);
+
+  if (!isLoggedIn) {
+    return <Login onLogin={() => setIsLoggedIn(true)} />;
+  }
+
+  // 你原来的 getLinkedRecording / updateSop / renderPage 都保持不变
 
   const getLinkedRecording = (sop) =>
     recordings.find((recording) => recording.id === sop.recordingId);
