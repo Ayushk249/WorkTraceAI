@@ -19,6 +19,16 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Install system dependencies for native modules
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libx11-dev \
+            libxtst-dev \
+            libxrandr-dev \
+            libxt-dev
+
+
       - name: Install desktop dependencies
         working-directory: ./apps/desktop
         run: npm ci
